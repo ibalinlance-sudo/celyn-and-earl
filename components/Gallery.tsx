@@ -4,10 +4,11 @@ import { useWedding } from "./WeddingProvider";
 import { IconCopy } from "./Icons";
 import { useToast, copyText } from "./useToast";
 
-export default function Gallery() {
+/** Prenup gallery: part 1 (photos.gallery, with the hashtag) or part 2 (gallery2). */
+export default function Gallery({ part = 1 }: { part?: 1 | 2 }) {
   const [idx, setIdx] = useState<number | null>(null);
   const wedding = useWedding();
-  const srcs = wedding.photos.gallery;
+  const srcs = (part === 1 ? wedding.photos.gallery : wedding.gallery2) ?? [];
   const toast = useToast();
   const go = useCallback((d: number) => setIdx((i) => (i === null ? i : (i + d + srcs.length) % srcs.length)), [srcs.length]);
 
@@ -24,14 +25,14 @@ export default function Gallery() {
   }, [idx, go]);
 
   return (
-    <section id="gallery" className="section sec-ivory">
+    <section id={part === 1 ? "gallery" : "gallery-2"} className={`section ${part === 1 ? "sec-ivory" : "sec-cream"}`}>
       <div className="container">
         <header className="sec-head reveal">
-          <p className="eyebrow">Moments</p>
-          <h2 className="title">Our <em>Story</em> in Frames</h2>
+          <p className="eyebrow">Prenup Photos · Part {part === 1 ? "I" : "II"}</p>
+          <h2 className="title">{part === 1 ? <>Our <em>Story</em> in Frames</> : <>More <em>Moments</em> of Us</>}</h2>
           <div className="rule" />
         </header>
-        {wedding.hashtag && (
+        {part === 1 && wedding.hashtag && (
           <div className="gal-tag reveal">
             <p className="gal-tag-hint">Help us capture! Please share your photos and videos with us using our official hashtag</p>
             <p className="gal-tag-name">

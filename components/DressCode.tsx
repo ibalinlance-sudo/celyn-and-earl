@@ -1,8 +1,8 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
-import { IconChevron } from "./Icons";
+import type { DressGroup } from "@/lib/wedding";
 
 // Bold every "Semi formal / Formal" (any case/spacing) so the attire stands out.
 function highlightAttire(text: string) {
@@ -13,7 +13,6 @@ function highlightAttire(text: string) {
 
 export default function DressCode() {
   const wedding = useWedding();
-  const [open, setOpen] = useState<number | null>(0); // the first group (Attire Guide) starts open
   const dc = wedding.dressCode;
   const groups = dc.showGroups === false ? [] : dc.groups.filter((g) => !g.hidden);
   const showMotif = dc.showMotif !== false && wedding.motif.length > 0;
@@ -27,17 +26,20 @@ export default function DressCode() {
           <p className="eyebrow">Dress Code</p>
           <h2 className="title">What to <em>Wear</em></h2>
           <div className="rule" />
-          {dc.subtitle && <p className="dress-sub">{dc.subtitle}</p>}
+          {dc.subtitle && <p className="dress-sub"><span>{dc.subtitle}</span></p>}
         </div>
       </div>
       <div className="section dress-body" style={{ paddingTop: 30 }}>
         {dc.showGuide !== false && dc.guideImage && (
-          <div className="dress-figures reveal d1">
-            <img src={dc.guideImage} alt="Attire guide in the wedding colors" loading="lazy" decoding="async" />
-          </div>
+          <figure className="dress-figures reveal d1">
+            <span className="at-halo" aria-hidden />
+            <img className="df-img" src={dc.guideImage} alt="Attire guide in the wedding colors" loading="lazy" decoding="async" />
+            <img className="at-flora at-flora-l" src="/decoration/bottom-left-deco.webp" alt="" aria-hidden />
+            <img className="at-flora at-flora-r" src="/decoration/bottom-right.webp" alt="" aria-hidden />
+          </figure>
         )}
         <div className="narrow">
-          {dc.kind && <p className="dress-kind reveal">{dc.kind}</p>}
+          {dc.kind && <p className="dress-kind reveal"><span className="dk-orn" aria-hidden>❦</span>{dc.kind}<span className="dk-orn" aria-hidden>❦</span></p>}
           {showMotif && (
             <div className="motif reveal d1">
               {wedding.motif.map((c) => (
@@ -49,42 +51,81 @@ export default function DressCode() {
             </div>
           )}
           {dc.intro && <p className="dress-note reveal d1">{highlightAttire(dc.intro)}</p>}
-          {groups.length > 0 && (
-            <div className="acc reveal d1">
-              {groups.map((g, i) => {
-                const isOpen = open === i;
-                return (
-                  <div key={g.title + i} className={`acc-item ${isOpen ? "open" : ""}`}>
-                    <button className="acc-btn" onClick={() => setOpen(isOpen ? null : i)} aria-expanded={isOpen}>
-                      {g.title} <IconChevron />
-                    </button>
-                    <div className="acc-panel" role="region" aria-hidden={!isOpen}>
-                      <div>
-                        <div className="acc-content">
-                          {g.image && <img className="acc-img" src={g.image} alt={`${g.title} attire`} loading="lazy" decoding="async" />}
-                          {(g.gentlemen || g.ladies) && (
-                            <div className="attire">
-                              {g.gentlemen && <div><h4>Gentlemen</h4><p>{highlightAttire(g.gentlemen)}</p></div>}
-                              {g.ladies && <div><h4>Ladies</h4><p>{highlightAttire(g.ladies)}</p></div>}
-                            </div>
-                          )}
-                          {g.colors.length > 0 && (
-                            <div className="swatches">
-                              <small>Palette</small>
-                              {g.colors.map((c, k) => <span key={c + k} className="swatch" style={{ background: c }} title={c} />)}
-                            </div>
-                          )}
-                          {g.note && <p className="acc-note">{g.note}</p>}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
         </div>
+        {groups.length > 0 && <AttireTabs groups={groups} />}
       </div>
     </section>
+  );
+}
+
+/** One tab per attire group; the chosen group's picture stands on a motif-coloured arch (swipe or use the arrows on phones). */
+function AttireTabs({ groups }: { groups: DressGroup[] }) {
+  const [active, setActive] = useState(0);
+  const touch = useRef<number | null>(null);
+  const tabs = useRef<HTMLDivElement>(null);
+  const n = groups.length;
+  const go = (i: number) => {
+    const next = (i + n) % n;
+    setActive(next);
+    const el = tabs.current?.children[next] as HTMLElement | undefined;
+    el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
+  };
+  const g = groups[Math.min(active, n - 1)];
+  const wide = /guests\.webp$/.test(g.image ?? "") && !/children/.test(g.image ?? "");
+  return (
+    <div className="at reveal d1">
+      <div ref={tabs} className="at-tabs" role="tablist" aria-label="Attire guide">
+        {groups.map((x, i) => (
+          <button key={x.title + i} role="tab" aria-selected={i === active} className={`at-tab ${i === active ? "on" : ""}`} onClick={() => go(i)}>
+            {x.title}
+          </button>
+        ))}
+      </div>
+      <div key={active} className="at-card" role="tabpanel">
+        {g.image && (
+          <div
+            className="at-stage"
+            onTouchStart={(e) => { touch.current = e.touches[0].clientX; }}
+            onTouchEnd={(e) => {
+              if (touch.current == null) return;
+              const dx = e.changedTouches[0].clientX - touch.current;
+              touch.current = null;
+              if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
+            }}
+          >
+            <figure className={`at-fig ${wide ? "wide" : ""}`}>
+              <span className="at-halo" aria-hidden />
+              <img className="at-person" src={g.image} alt={`${g.title} attire`} loading="lazy" decoding="async" />
+              <span className="at-ground" aria-hidden />
+              <img className="at-flora at-flora-l" src="/decoration/bottom-left-deco.webp" alt="" aria-hidden />
+              <img className="at-flora at-flora-r" src="/decoration/bottom-right.webp" alt="" aria-hidden />
+            </figure>
+            {n > 1 && (
+              <>
+                <button className="at-arrow prev" onClick={() => go(active - 1)} aria-label="Previous attire">‹</button>
+                <button className="at-arrow next" onClick={() => go(active + 1)} aria-label="Next attire">›</button>
+              </>
+            )}
+            {n > 1 && (
+              <div className="at-dots" aria-hidden>
+                {groups.map((_, i) => <span key={i} className={i === active ? "on" : ""} />)}
+              </div>
+            )}
+          </div>
+        )}
+        <div className="at-info">
+          <p className="at-n">{String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}</p>
+          <h3 className="at-title">{g.title}</h3>
+          {g.gentlemen && <div className="at-row"><h4>{g.gentlemenLabel || "Gentlemen"}</h4><p>{highlightAttire(g.gentlemen)}</p></div>}
+          {g.ladies && <div className="at-row"><h4>{g.ladiesLabel || "Ladies"}</h4><p>{highlightAttire(g.ladies)}</p></div>}
+          {g.colors.length > 0 && (
+            <div className="at-swatches" aria-label="Palette">
+              {g.colors.map((c, k) => <span key={c + k} className="at-swatch" style={{ background: c }} title={c} />)}
+            </div>
+          )}
+          {g.note && <p className="at-note">{g.note}</p>}
+        </div>
+      </div>
+    </div>
   );
 }

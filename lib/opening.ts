@@ -2,19 +2,19 @@
 // is drawn from the palette built here; light and dark tones are derived from the chosen colours.
 
 export const OPENING_COLORS: { key: string; label: string; hint: string; def: string }[] = [
-  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#a3b09c" },
-  { key: "stripe1", label: "Liner stripe 1", hint: "Dark stripe inside the envelope", def: "#efe3d6" },
-  { key: "stripe2", label: "Liner stripe 2", hint: "Light stripe inside the envelope", def: "#f8f3ec" },
-  { key: "petal", label: "Liner flowers", hint: "Peonies and leaves printed on the liner", def: "#ebc4c1" },
-  { key: "ink", label: "Flower outlines", hint: "Line drawing of the liner flowers", def: "#c2a37a" },
-  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#d9a7a3" },
+  { key: "envelope", label: "Envelope", hint: "The paper of the envelope and its flap", def: "#e9d3bf" },
+  { key: "stripe1", label: "Liner stripe 1", hint: "Dark stripe inside the envelope", def: "#f7e8db" },
+  { key: "stripe2", label: "Liner stripe 2", hint: "Light stripe inside the envelope", def: "#fffaf4" },
+  { key: "petal", label: "Liner flowers", hint: "Peonies and leaves printed on the liner", def: "#f6b48e" },
+  { key: "ink", label: "Flower outlines", hint: "Line drawing of the liner flowers", def: "#c2914d" },
+  { key: "seal", label: "Wax seal", hint: "The seal that cracks open", def: "#c2914d" },
 ];
 
 const HEX = /^#[0-9a-f]{6}$/i;
 
 // Bouquets included with the site (public/decoration). Tall ones hang down the envelope's side automatically.
 export const BOUQUETS: [src: string, name: string, tall: boolean][] = [
-  ["/decoration/bottom-left-deco.webp", "Blush roses & eucalyptus", false],
+  ["/decoration/bottom-left-deco.webp", "Candles, roses & wildflowers", false],
 ];
 /** The envelope's bouquet. Bouquets of the earlier template (no longer in public/decoration) that a dashboard save may still
  *  hold mean "the default" now, so the envelope never shows a missing picture. */

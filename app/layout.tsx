@@ -1,12 +1,14 @@
 import type { Metadata, Viewport } from "next";
-import { Playfair_Display, EB_Garamond, Pinyon_Script } from "next/font/google";
+import { Playfair_Display, EB_Garamond, Pinyon_Script, Cormorant_Garamond } from "next/font/google";
 import { getContent } from "@/lib/content";
 import { shareMeta, siteUrl } from "@/lib/seo";
 import { themeCss } from "@/lib/theme";
 import "./globals.css";
+import "./extras.css";
 
 const playfair = Playfair_Display({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-display" });
 const garamond = EB_Garamond({ subsets: ["latin"], style: ["normal", "italic"], variable: "--font-body" });
+const numerals = Cormorant_Garamond({ subsets: ["latin"], weight: ["300", "500"], style: ["normal", "italic"], variable: "--font-numerals" });
 const script = Pinyon_Script({ subsets: ["latin"], weight: "400", variable: "--font-script" });
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -15,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     applicationName: couple,
-    keywords: [...new Set([couple, `${w.groom} and ${w.bride}`, `${w.bride} and ${w.groom}`, `${w.groomFull} and ${w.brideFull}`, `${w.groom} and ${w.bride} wedding`, `${w.groomFull.split(" ").pop()} ${w.brideFull.split(" ").pop()} wedding`, "wedding", "wedding invitation", "Laoag wedding", "Paoay wedding", "Ilocos Norte wedding", "RSVP", w.dateLabel, w.ceremony.name, w.reception.name, w.hashtag].filter(Boolean))],
+    keywords: [...new Set([couple, `${w.groom} and ${w.bride}`, `${w.bride} and ${w.groom}`, `${w.groomFull} and ${w.brideFull}`, `${w.groom} and ${w.bride} wedding`, `${w.groomFull.split(" ").pop()} ${w.brideFull.split(" ").pop()} wedding`, "wedding", "wedding invitation", "Piat wedding", "Cagayan wedding", "Filipiniana wedding", "RSVP", w.dateLabel, w.ceremony.name, w.reception.name, w.hashtag].filter(Boolean))],
     authors: [{ name: couple }],
     creator: couple,
     category: "wedding",
@@ -25,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: "#7e8f7f", colorScheme: "light", width: "device-width", initialScale: 1 };
+export const viewport: Viewport = { themeColor: "#2e4a2f", colorScheme: "light", width: "device-width", initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // fonts & colours chosen in the dashboard (validated in lib/theme.ts)
@@ -33,7 +35,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   // the dashboard keeps the original fonts, whatever the site uses
   const css = theme && `${theme}html:root:has(.db){--font-display:${playfair.style.fontFamily};--font-body:${garamond.style.fontFamily};--font-script:${script.style.fontFamily}}`;
   return (
-    <html lang="en" className={`${playfair.variable} ${garamond.variable} ${script.variable}`}>
+    <html lang="en" className={`${playfair.variable} ${garamond.variable} ${script.variable} ${numerals.variable}`}>
       {css && <head><style id="wedding-theme" dangerouslySetInnerHTML={{ __html: css }} /></head>}
       <body>{children}</body>
     </html>

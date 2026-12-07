@@ -167,9 +167,9 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
         <input type="tel" inputMode="tel" value={phone} onChange={(e) => setPhone(e.target.value.slice(0, 20))} autoComplete="tel" placeholder="e.g. 0917 123 4567" />
       </label>
       <label className="rm-field">
-        <span className="rm-label">{attending === "no" ? "A few words for the couple" : "A message for the couple"}</span>
+        <span className="rm-label">Your one-word wish for us <em>(or a few more, if you like)</em></span>
         <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={search ? 2 : 3} required
-          placeholder={attending === "no" ? "Send your love and best wishes…" : "Share a blessing, a memory or a few kind words…"} />
+          placeholder="e.g. Forever, Blessings, Happiness…" />
         <small className="rm-hint rm-count"><span>Shared on our wishes wall</span><span>{msg.length}/{MAX_MSG}</span></small>
       </label>
     </>
@@ -250,8 +250,8 @@ function RsvpModal({ deadline, maxGuests, mode, defaultName, onClose }: { deadli
                   {choices}
                   {attending ? details : (
                     <label className="rm-field">
-                      <span className="rm-label">A message for the couple</span>
-                      <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required placeholder="Share a blessing, a memory or a few kind words…" />
+                      <span className="rm-label">Your one-word wish for us <em>(or a few more, if you like)</em></span>
+                      <textarea value={msg} onChange={(e) => setMsg(e.target.value.slice(0, MAX_MSG))} rows={3} required placeholder="e.g. Forever, Blessings, Happiness…" />
                       <small className="rm-hint rm-count"><span>Shared on our wishes wall</span><span>{msg.length}/{MAX_MSG}</span></small>
                     </label>
                   )}

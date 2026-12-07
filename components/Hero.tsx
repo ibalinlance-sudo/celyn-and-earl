@@ -97,17 +97,34 @@ export default function Hero() {
         ))}
       </div>
       <div className="shade" />
+      {/* florals framing the photo, like the printed Save the Date */}
+      <div className="hero-flowers" aria-hidden>
+        <img className="hf hf-tl" src="/decoration/top-left.webp" alt="" decoding="async" />
+        <img className="hf hf-tr" src="/decoration/top-right.webp" alt="" decoding="async" />
+        <img className="hf hf-bl" src="/decoration/bottom-left-deco.webp" alt="" decoding="async" />
+        <img className="hf hf-br" src="/decoration/bottom-right.webp" alt="" decoding="async" />
+      </div>
+      {(["left", "right"] as const).map((k) => {
+        const lines = (wedding.heroText?.[k] ?? []).filter(Boolean);
+        return lines.length ? (
+          <p key={k} className={`hero-side hero-side-${k[0]}`} aria-hidden>
+            {lines.map((l, i) => <span key={i}>{i > 0 && <br />}{l}</span>)}
+          </p>
+        ) : null;
+      })}
 
       <div className="hero-inner">
-        <p className="hero-eyebrow">We&rsquo;re getting married!</p>
+        {wedding.heroText?.eyebrow && <p className="hero-eyebrow">{wedding.heroText.eyebrow}</p>}
+        {wedding.heroText?.sub && <p className="hero-sub">{wedding.heroText.sub}</p>}
         <h1><CoupleName tone="light" /></h1>
 
-        <p className="hero-date">{weekdayOf(wedding)}, {wedding.dateLabel}</p>
+        <p className="hero-date">{wedding.dateLabel}</p>
         <p className="hero-meta">
+          <span className="hm-time">{weekdayOf(wedding)}</span>
+          <span className="hm-dot">◆</span>
           <span className="hm-time">{wedding.ceremony.time}</span>
-          <span className="hm-dot">·</span>
-          <span className="hm-venue">{wedding.ceremony.name}</span>
         </p>
+        <p className="hero-venue">{wedding.ceremony.name}<small>{wedding.ceremony.address}</small></p>
 
         {t?.done ? (
           <p className="hero-today">Today, we say &ldquo;I do&rdquo;</p>

@@ -7,6 +7,8 @@ import { youtubeId } from "./youtube";
 export function autoHiddenSections(w: Wedding): Record<string, string> {
   const out: Record<string, string> = {};
   if (!youtubeId(w.video?.url)) out.video = "Not on the site — add a YouTube link in Photos & Video";
+  if (!youtubeId(w.proposal?.url)) out.proposal = "Not on the site — set proposal.url in lib/wedding.ts";
+  if (!(w.gallery2 ?? []).length) out.gallery2 = "Not on the site — add photos to gallery2 in lib/wedding.ts";
   if (!(w.playlist?.songs ?? []).some((s) => youtubeId(s.url))) out.playlist = "Not on the site — add a song in Music";
   if (!w.loveStory?.chapters?.length) out.story = "Not on the site — add a chapter in Love Story";
   if (!Object.values(siteEntourage(w.invites ?? [], w.customRoles)).some((l) => l.length)) out.entourage = "Not on the site — appears once someone with a role is Approved";

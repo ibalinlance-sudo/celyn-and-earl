@@ -1,13 +1,13 @@
 "use client";
-// Save the Date film: shows the chosen thumbnail with a play button; the YouTube player is only loaded after a tap.
+// A film (the prenup teaser, or the proposal video): shows the chosen thumbnail with a play button; the YouTube player is only loaded after a tap.
 import { useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import { youtubeEmbed, youtubeId, youtubeThumb } from "@/lib/youtube";
 
-export default function SaveTheDateVideo() {
+export default function SaveTheDateVideo({ which = "video" }: { which?: "video" | "proposal" }) {
   const wedding = useWedding();
   const [playing, setPlaying] = useState(false);
-  const video = wedding.video;
+  const video = wedding[which];
   const id = youtubeId(video?.url);
   if (!id) return null;
 
@@ -18,11 +18,11 @@ export default function SaveTheDateVideo() {
   };
 
   return (
-    <section id="video" className="section sec-dark std-video">
+    <section id={which === "video" ? "video" : "proposal-video"} className="section sec-dark std-video">
       <div className="container">
         <header className="sec-head reveal">
           <p className="eyebrow">{video.eyebrow || "A little film for you"}</p>
-          <h2 className="title">{video.title || "Save the Date"} <em>Film</em></h2>
+          <h2 className="title">{video.title || "Our Film"}</h2>
           <div className="rule" />
         </header>
 
@@ -30,13 +30,13 @@ export default function SaveTheDateVideo() {
           {playing ? (
             <iframe
               src={youtubeEmbed(id)}
-              title={`${wedding.groom} & ${wedding.bride} — Save the Date`}
+              title={`${wedding.groom} & ${wedding.bride} — ${video.title || "Our Film"}`}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
               referrerPolicy="strict-origin-when-cross-origin"
               allowFullScreen
             />
           ) : (
-            <button type="button" className="vid-poster" onClick={play} aria-label="Play the Save the Date video">
+            <button type="button" className="vid-poster" onClick={play} aria-label={`Play the ${video.title || "video"}`}>
               <img src={video.thumbnail || youtubeThumb(id)} alt="" loading="lazy" decoding="async" />
               <span className="vid-shade" />
               <span className="vid-play" aria-hidden>

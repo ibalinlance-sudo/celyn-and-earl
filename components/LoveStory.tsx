@@ -2,11 +2,35 @@
 // Love story: a timeline of chapters (when · title · text · photo), edited in the dashboard's Love Story tab.
 // Scroll animation: each chapter card swings in from its own side (left, then right…) every time it scrolls
 // into view. Only the card moves; its photo and words stay still inside it.
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useWedding } from "./WeddingProvider";
 import { photoSide } from "@/lib/wedding";
 import SectionDeco from "./SectionDeco";
+
+const SWITCH_MS = 3600;
+
+/** A chapter's photos: one photo, or several that crossfade in turn (each chapter starts at its own moment). */
+function StoryShot({ srcs, alt, i }: { srcs: string[]; alt: string; i: number }) {
+  const [k, setK] = useState(0);
+  useEffect(() => {
+    if (srcs.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let id: ReturnType<typeof setInterval>;
+    const t = setTimeout(() => { id = setInterval(() => setK((n) => (n + 1) % srcs.length), SWITCH_MS); }, (i % 4) * 700);
+    return () => { clearTimeout(t); clearInterval(id); };
+  }, [srcs.length, i]);
+  return (
+    <span className="story-shot">
+      {/* Library photos are large originals but show at ≤340px: serve a resized copy so it downloads and decodes fast.
+          Uploaded/remote photos pass through untouched. */}
+      {srcs.map((src, n) => (
+        <Image key={src + n} src={src} alt={n === 0 ? alt : ""} fill sizes="(max-width: 759px) 46vw, 340px" quality={78}
+          loading="eager" fetchPriority="low" unoptimized={!src.startsWith("/")}
+          className={srcs.length > 1 ? `story-swap ${n === k ? "on" : ""}` : undefined} />
+      ))}
+    </span>
+  );
+}
 
 export default function LoveStory() {
   const { loveStory } = useWedding();
@@ -43,6 +67,7 @@ export default function LoveStory() {
 
   return (
     <section id="love-story" className="section sec-cream grain story has-deco">
+      <div className="story-bg" aria-hidden>{loveStory.background && <span className="story-bg-photo" style={{ backgroundImage: `url("${loveStory.background}")` }} />}<span className="story-bg-word">our story</span></div>
       <SectionDeco spots={["tr", "bl", "ml"]} />
       <div className="container">
         <header className="sec-head reveal">
@@ -57,13 +82,7 @@ export default function LoveStory() {
             <li key={i} className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""} `}>
               {c.image && (
                 <figure className="story-photo">
-                  <span className="story-shot">
-                    {/* Library photos are 2000×3000 originals but show at ≤340px: serve a resized copy so it
-                        downloads and decodes fast. Fetch early (eager, low priority) so it is ready before the card
-                        swings in. Uploaded/remote photos pass through untouched. */}
-                    <Image src={c.image} alt={c.title} fill sizes="(max-width: 759px) 46vw, 340px" quality={78}
-                      loading="eager" fetchPriority="low" unoptimized={!c.image.startsWith("/")} />
-                  </span>
+                  <StoryShot srcs={[...new Set([c.image, ...(c.images ?? [])].filter(Boolean))]} alt={c.title} i={i} />
                 </figure>
               )}
               <div className="story-text">

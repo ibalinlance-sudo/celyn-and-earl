@@ -194,7 +194,7 @@ export default function IntroScene({ stage, onOpen, onView }: { stage: Stage; gu
               <span className="card-body">
                 {o.invited && <span className="card-invited">{o.invited}</span>}
                 {o.to && <span className="card-to">{o.to}</span>}
-                <span className="card-names">{wedding.nameImage ? <CoupleName /> : <>{wedding.groom} <i>&amp;</i> {wedding.bride}</>}</span>
+                <span className="card-names">{wedding.nameImage ? <img className="couple-name" src={wedding.cardNameImage || wedding.nameImage} alt={`${wedding.groom} and ${wedding.bride}`} decoding="async" /> : <>{wedding.groom} <i>&amp;</i> {wedding.bride}</>}</span>
                 <span className="card-when">
                   <span>{weekday.slice(0, 3)}</span>
                   <b>{Number(wedding.dateISO.slice(8, 10))}</b>

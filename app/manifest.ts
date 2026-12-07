@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getContent } from "@/lib/content";
 
-// "Add to Home Screen": the couple's name and the A&R monogram icon, in the site’s ivory and eucalyptus.
+// "Add to Home Screen": the couple's name and the E&C monogram icon, in the site’s cream and deep green.
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const w = await getContent();
   const couple = `${w.groom} & ${w.bride}`;
@@ -11,8 +11,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     description: w.meta.description,
     start_url: "/",
     display: "standalone",
-    background_color: "#f7f3ee",
-    theme_color: "#7e8f7f",
+    background_color: "#f7e8db",
+    theme_color: "#2e4a2f",
     icons: [
       { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "maskable" },
       { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" },

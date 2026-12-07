@@ -139,8 +139,8 @@ export default function Wishes() {
 
       <div className="wishes-inner">
         <header className="wishes-head">
-          <p className="wishes-eyebrow">Love Notes</p>
-          <h2 className="wishes-title">Wishes for {wedding.groom} &amp; {wedding.bride}</h2>
+          <p className="wishes-eyebrow">Love Notes, Prayers &amp; Shared Messages</p>
+          <h2 className="wishes-title">Our Book of Guests</h2>
           <p className="wishes-count">{n} {n === 1 ? "wish" : "wishes"} and counting</p>
         </header>
 

@@ -17,13 +17,14 @@ import OpeningEditor, { SlotEditor } from "./OpeningEditor";
 import SnapEditor from "./SnapEditor";
 import DressCodeEditor from "./DressCodeEditor";
 import StayEditor from "./StayEditor";
+import { MomentsEditor, NotesFaqEditor, WelcomeEditor } from "./ExtrasEditor";
 
 const NAV = [
-  ["couple", "Couple & Date"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["stay", "Where to Stay"], ["dress", "Dress Code"],
+  ["couple", "Couple & Date"], ["welcome", "Welcome & Countdown"], ["opening", "Opening"], ["layout", "Page Layout"], ["style", "Fonts & Colors"], ["venues", "Ceremony & Reception"], ["photos", "Photos & Video"], ["snap", "Snap & Share"], ["story", "Love Story"], ["stay", "Where to Stay"], ["dress", "Dress Code"], ["extras", "Notes & FAQ"], ["moments", "Moments & Fun Facts"],
   ["entourage", "Entourage"], ["invites", "Personal Invites"], ["messages", "Messages"], ["rsvp", "Reminders"],
   ["gifts", "Gifts"], ["music", "Music"], ["responses", "RSVP Responses"],
 ] as const;
-const SHORT: Partial<Record<Tab, string>> = { stay: "Stay", photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
+const SHORT: Partial<Record<Tab, string>> = { welcome: "Welcome", extras: "Notes & FAQ", moments: "Moments", stay: "Stay", photos: "Photos", snap: "Snap", layout: "Layout", style: "Style", venues: "Venues", invites: "Invites", rsvp: "Reminders", responses: "Responses" };
 type Tab = (typeof NAV)[number][0];
 
 // "2027-05-14T13:30:00+08:00" <-> "2027-05-14T13:30" for <input type="datetime-local">
@@ -173,7 +174,27 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   <Text label="Groom (full name)" value={c.groomFull} onChange={(v) => up((d) => { d.groomFull = v; })} />
                   <Text label="Bride (full name)" value={c.brideFull} onChange={(v) => up((d) => { d.brideFull = v; })} />
                   <Text label="Hashtag" value={c.hashtag} onChange={(v) => up((d) => { d.hashtag = v; })} />
+                  <Text label="Wedding theme" value={c.weddingTheme ?? ""} onChange={(v) => up((d) => { d.weddingTheme = v; })} hint="e.g. Filipiniana — shown as “A Filipiniana Wedding” in the welcome note." />
                 </Grid>
+              </Card>
+              <Card title="Name lettering">
+                <Grid>
+                  <PhotoPicker label="Names (loading screen & top of page)" value={c.nameImage ?? ""} enabled={connected} keepPng maxEdge={1600} library={false}
+                    onChange={(v) => up((d) => { d.nameImage = v; })}
+                    hint="Transparent PNG of the names. Painted light gold over the photos. Leave empty to type the names instead." />
+                  <PhotoPicker label="Names on the envelope card" value={c.cardNameImage ?? ""} enabled={connected} keepPng maxEdge={1600} library={false}
+                    onChange={(v) => up((d) => { d.cardNameImage = v; })}
+                    hint="Shown in its own colours on the card inside the envelope. Leave empty to use the lettering above." />
+                </Grid>
+              </Card>
+              <Card title="Top of the page (hero)">
+                <Grid>
+                  <Text label="Line above the names" value={c.heroText?.eyebrow ?? ""} onChange={(v) => up((d) => { d.heroText = { ...defaultWedding.heroText, ...d.heroText, eyebrow: v }; })} />
+                  <Text label="Small line above the names" value={c.heroText?.sub ?? ""} onChange={(v) => up((d) => { d.heroText = { ...defaultWedding.heroText, ...d.heroText, sub: v }; })} />
+                  <Area label="Left side caption (one line each)" value={(c.heroText?.left ?? []).join("\n")} onChange={(v) => up((d) => { d.heroText = { ...defaultWedding.heroText, ...d.heroText, left: v.split("\n") }; })} />
+                  <Area label="Right side caption (one line each)" value={(c.heroText?.right ?? []).join("\n")} onChange={(v) => up((d) => { d.heroText = { ...defaultWedding.heroText, ...d.heroText, right: v.split("\n") }; })} />
+                </Grid>
+                <p className="db-hint">The side captions show on computers only. Leave a field empty to hide it.</p>
               </Card>
               <Card title="Date">
                 <Grid>
@@ -218,6 +239,9 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
           )}
 
           {tab === "opening" && <OpeningEditor c={c} up={up} connected={connected} />}
+          {tab === "welcome" && <WelcomeEditor c={c} up={up} connected={connected} />}
+          {tab === "extras" && <NotesFaqEditor c={c} up={up} connected={connected} />}
+          {tab === "moments" && <MomentsEditor c={c} up={up} connected={connected} />}
 
           {tab === "style" && (
             <ThemeEditor theme={c.theme} enabled={connected} couple={`${c.bride} & ${c.groom}`} onChange={(t) => up((d) => { d.theme = { ...t, sizes: t.sizes ?? {} }; })} />
@@ -261,7 +285,11 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   {(Object.keys(photoSlotInfo) as PhotoSlotKey[]).filter((k) => !["ceremony", "reception", "card", "envLeft", "envRight", "envCenter"].includes(k)).map((k) => <SlotEditor key={k} c={c} slot={k} up={up} connected={connected} titled />)}
                 </div>
               </Card>
-              <Card title="Save the Date video">
+              <Card title="Prenup teaser video">
+                <Grid>
+                  <Text label="Small heading" value={c.video?.eyebrow ?? ""} onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, eyebrow: v }; })} />
+                  <Text label="Title" value={c.video?.title ?? ""} onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, title: v }; })} />
+                </Grid>
                 <Text label="YouTube link" value={c.video?.url ?? ""} placeholder="https://youtu.be/…"
                   onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, url: v.trim() }; })}
                   hint={!c.video?.url ? "Paste a YouTube link. Leave empty to hide the video section."
@@ -271,6 +299,20 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   onChange={(v) => up((d) => { d.video = { ...defaultWedding.video, ...d.video, thumbnail: v }; })}
                   hint="A landscape photo works best. Leave empty to use YouTube’s own thumbnail." />
               </Card>
+              <Card title="Proposal video">
+                <Grid>
+                  <Text label="Small heading" value={c.proposal?.eyebrow ?? ""} onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, eyebrow: v }; })} />
+                  <Text label="Title" value={c.proposal?.title ?? ""} onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, title: v }; })} />
+                </Grid>
+                <Text label="YouTube link" value={c.proposal?.url ?? ""} placeholder="https://youtu.be/…"
+                  onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, url: v.trim() }; })}
+                  hint={!c.proposal?.url ? "Paste a YouTube link. Leave empty to hide the proposal section."
+                    : youtubeId(c.proposal.url) ? "✓ Video found. It appears right after the love story."
+                    : "This doesn’t look like a YouTube video link — the section stays hidden until it’s fixed."} />
+                <PhotoPicker label="Thumbnail (shown before the video plays)" value={c.proposal?.thumbnail ?? ""} enabled={connected} maxEdge={1920} prefer="landscape"
+                  onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, thumbnail: v }; })}
+                  hint="Leave empty to use YouTube’s own thumbnail." />
+              </Card>
               <Card title="Save the Date slideshow">
                 <PhotoGrid label="Phone photos" items={c.photos.savedateSlides ?? []} enabled={connected} prefer="portrait"
                   onChange={(v) => up((d) => { d.photos.savedateSlides = v; })}
@@ -278,7 +320,11 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
               </Card>
               <Card title="Gallery">
                 <PhotoGrid label="Gallery photos" items={c.photos.gallery} enabled={connected} onChange={(v) => up((d) => { d.photos.gallery = v; })}
-                  hint="Shown in the “Our Story in Frames” section. Select several files at once to add them together." />
+                  hint="Shown in the “Our Story in Frames” section (Prenup Photos · Part I). Select several files at once to add them together." />
+              </Card>
+              <Card title="Gallery part 2">
+                <PhotoGrid label="Gallery part 2 photos" items={c.gallery2 ?? []} enabled={connected} onChange={(v) => up((d) => { d.gallery2 = v; })}
+                  hint="Shown in “More Moments of Us” (Prenup Photos · Part II). Remove them all to hide the section." />
               </Card>
               <p className="db-hint">The envelope&apos;s photos and the background collage are in the <b>Opening</b> tab.</p>
             </Section>
@@ -294,6 +340,8 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   <Text label="Title" value={c.loveStory.title} onChange={(v) => up((d) => { d.loveStory.title = v; })} />
                 </Grid>
                 <Area label="Introduction" value={c.loveStory.intro} onChange={(v) => up((d) => { d.loveStory.intro = v; })} />
+                <PhotoPicker label="Background photo" value={c.loveStory.background ?? ""} enabled={connected} maxEdge={1600} prefer="landscape"
+                  onChange={(v) => up((d) => { d.loveStory.background = v; })} hint="Shown faintly behind the top of the section, fading into the paper. Leave empty to hide it." />
               </Card>
               <Card title="Chapters">
                 <StoryEditor items={c.loveStory.chapters} uploadsEnabled={connected} onChange={(v) => up((d) => { d.loveStory.chapters = v; })} />

@@ -2,7 +2,7 @@
 // Love story chapters: reorder by dragging (computer) or arrows (anywhere), duplicate, remove, and edit each one.
 import { useState } from "react";
 import { photoSide, type StoryChapter } from "@/lib/wedding";
-import { Area, PhotoPicker, Text } from "./fields";
+import { Area, PhotoGrid, PhotoPicker, Text } from "./fields";
 import { Icon } from "./icons";
 
 type Props = { items: StoryChapter[]; onChange: (v: StoryChapter[]) => void; uploadsEnabled: boolean };
@@ -85,6 +85,8 @@ export default function StoryEditor({ items, onChange, uploadsEnabled }: Props) 
                     <Text label="Title" value={c.title} onChange={(v) => set(i, { title: v })} />
                     <div className="db-wide"><Area label="Story" value={c.text} onChange={(v) => set(i, { text: v })} rows={4} /></div>
                     <PhotoPicker label="Photo" value={c.image} onChange={(v) => set(i, { image: v })} enabled={uploadsEnabled} maxEdge={1600} prefer="portrait" />
+                    <PhotoGrid label="More photos (they switch with the photo)" items={c.images ?? []} onChange={(v) => set(i, { images: v })} enabled={uploadsEnabled} prefer="portrait"
+                      hint="The chapter's picture fades between these every few seconds. Leave empty for one photo." />
                     <label className="db-field">
                       <span className="db-label">Photo side</span>
                       <select value={c.side ?? "auto"} onChange={(e) => set(i, { side: e.target.value as StoryChapter["side"] })}>

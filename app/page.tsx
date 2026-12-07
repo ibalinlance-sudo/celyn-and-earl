@@ -11,6 +11,9 @@ import WhereToStay from "@/components/WhereToStay";
 import Explore from "@/components/Explore";
 import Entourage from "@/components/Entourage";
 import Gallery from "@/components/Gallery";
+import Welcome from "@/components/Welcome";
+import Countdown from "@/components/Countdown";
+import { SpecialNotes, Faq, Favorites, FunFacts } from "@/components/Extras";
 import SnapShare from "@/components/SnapShare";
 import Moments from "@/components/Moments";
 import Playlist from "@/components/Playlist";
@@ -32,7 +35,7 @@ import { momentsForPage } from "@/lib/guestPhotos";
 import { eventJsonLd, shareMeta } from "@/lib/seo";
 import type { Metadata } from "next";
 
-// A personal link (?to=<slug>) gets its own preview: "Tito Orly, Chan & Pia have a special question for you".
+// A personal link (?to=<slug>) gets its own preview: "Tito Orly, Earl & Celyn have a special question for you".
 export async function generateMetadata({ searchParams }: { searchParams: Promise<{ to?: string | string[] }> }): Promise<Metadata> {
   const to = (await searchParams).to;
   return shareMeta(await getContent(), Array.isArray(to) ? to[0] : to);
@@ -41,6 +44,14 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 // Each movable section; the order and visibility come from the dashboard (Layout tab).
 const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   letter: () => <PersonalLetter />,
+  welcome: () => <Welcome />,
+  proposal: () => <SaveTheDateVideo which="proposal" />,
+  countdown: () => <Countdown />,
+  gallery2: () => <Gallery part={2} />,
+  notes: () => <SpecialNotes />,
+  faq: () => <Faq />,
+  favorites: () => <Favorites />,
+  funfacts: () => <FunFacts />,
   savedate: () => <SaveTheDate />,
   video: () => <SaveTheDateVideo />,
   story: () => <LoveStory />,
