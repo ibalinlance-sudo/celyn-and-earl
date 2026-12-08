@@ -7,6 +7,7 @@ import Rsvps from "./Rsvps";
 import LayoutEditor from "./LayoutEditor";
 import { customRoleFrom, roleCore, roleSuggestions, statusOf } from "@/lib/entourage";
 import { youtubeId } from "@/lib/youtube";
+import { spotifyUri } from "@/lib/spotify";
 import { autoHiddenSections } from "@/lib/autoHidden";
 import type { InvitesSource } from "@/lib/content";
 import EntourageEditor from "./EntourageEditor";
@@ -304,14 +305,16 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                   <Text label="Small heading" value={c.proposal?.eyebrow ?? ""} onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, eyebrow: v }; })} />
                   <Text label="Title" value={c.proposal?.title ?? ""} onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, title: v }; })} />
                 </Grid>
-                <Text label="YouTube link" value={c.proposal?.url ?? ""} placeholder="https://youtu.be/…"
+                <Area label="Short note" rows={2} value={c.proposal?.note ?? ""} onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, note: v }; })} />
+                <Text label="YouTube link (a portrait Short works best)" value={c.proposal?.url ?? ""} placeholder="https://youtube.com/shorts/…"
                   onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, url: v.trim() }; })}
                   hint={!c.proposal?.url ? "Paste a YouTube link. Leave empty to hide the proposal section."
                     : youtubeId(c.proposal.url) ? "✓ Video found. It appears right after the love story."
+                    : c.proposal.url && !youtubeId(c.proposal.url) ? "This isn’t a YouTube video link — the site shows the built-in proposal Short until it’s fixed."
                     : "This doesn’t look like a YouTube video link — the section stays hidden until it’s fixed."} />
-                <PhotoPicker label="Thumbnail (shown before the video plays)" value={c.proposal?.thumbnail ?? ""} enabled={connected} maxEdge={1920} prefer="landscape"
+                <PhotoPicker label="Thumbnail (shown before the video plays)" value={c.proposal?.thumbnail ?? ""} enabled={connected} maxEdge={1920} prefer="portrait"
                   onChange={(v) => up((d) => { d.proposal = { ...defaultWedding.proposal, ...d.proposal, thumbnail: v }; })}
-                  hint="Leave empty to use YouTube’s own thumbnail." />
+                  hint="The video shows in a tall, phone-shaped frame, so a portrait photo works best. Leave empty to use the video’s own cover." />
               </Card>
               <Card title="Save the Date slideshow">
                 <PhotoGrid label="Phone photos" items={c.photos.savedateSlides ?? []} enabled={connected} prefer="portrait"
@@ -466,8 +469,11 @@ export default function Dashboard({ initial, connected, invitesSource, sheetUrl,
                 )}
               </Card>
               <Card title="Wedding playlist">
-                <p className="db-hint">Paste YouTube links of your favourite songs. Guests can play them from the <b>Playlist</b> section — the background song pauses while one plays and continues when they pause or stop. The section stays hidden until at least one valid link is added.</p>
+                <p className="db-hint">Paste a Spotify playlist link and/or YouTube links of your favourite songs. Guests can play them from the <b>Playlist</b> section — the background song pauses while one plays and continues when they pause or stop. The section stays hidden until at least one valid link is added.</p>
                 <Area label="Intro" rows={2} value={c.playlist?.intro ?? ""} onChange={(v) => up((d) => { d.playlist = { ...defaultWedding.playlist, ...d.playlist, intro: v }; })} />
+                <Text label="Spotify playlist link" value={c.playlist?.spotify ?? ""} placeholder="https://open.spotify.com/playlist/…"
+                  hint={!c.playlist?.spotify ? "Optional — in Spotify: Share → Copy link to playlist. Leave empty to hide the Spotify player." : spotifyUri(c.playlist.spotify) ? "✓ Spotify link" : "⚠ not a Spotify playlist, album or track link"}
+                  onChange={(v) => up((d) => { d.playlist = { ...defaultWedding.playlist, ...d.playlist, spotify: v }; })} />
                 <ObjectList label="Songs" items={c.playlist?.songs ?? []} addLabel="Add song"
                   onChange={(v) => up((d) => { d.playlist = { ...defaultWedding.playlist, ...d.playlist, songs: v }; })}
                   make={() => ({ title: "", artist: "", url: "" })}

@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import Photo from "./Photo";
 import type { DressGroup } from "@/lib/wedding";
@@ -8,6 +8,42 @@ import type { DressGroup } from "@/lib/wedding";
 function highlightAttire(text: string) {
   return text.split(/(semi[\s-]?formal\s*\/\s*formal)/gi).map((part, i) =>
     i % 2 === 1 ? <strong key={i} className="attire-hl">{part}</strong> : part
+  );
+}
+
+/** An illustration with its empty transparent margins trimmed off (measured once it loads), so the figures
+ *  themselves fill the frame instead of the blank canvas around them. Untrimmed until measured, or if it can't be. */
+function TrimImg({ src, alt, className }: { src: string; alt: string; className: string }) {
+  const ref = useRef<HTMLImageElement>(null);
+  const [box, setBox] = useState<{ ar: number; l: number; t: number; w: number; h: number } | null>(null);
+  const measure = useCallback(() => {
+    const img = ref.current;
+    if (!img?.naturalWidth) return;
+    try {
+      const W = 160, H = Math.max(1, Math.round((W * img.naturalHeight) / img.naturalWidth));
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const x = c.getContext("2d", { willReadFrequently: true });
+      if (!x) return;
+      x.drawImage(img, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data;
+      let l = W, t = H, r = -1, b = -1;
+      for (let y = 0; y < H; y++) for (let k = 0; k < W; k++) {
+        if (d[(y * W + k) * 4 + 3] > 16) { if (k < l) l = k; if (k > r) r = k; if (y < t) t = y; if (y > b) b = y; }
+      }
+      if (r < 0) return;
+      const w = (r - l + 1) / W, h = (b - t + 1) / H;
+      if (w > 0.96 && h > 0.96) return; // nothing worth trimming (or no transparency)
+      setBox({ ar: (w * img.naturalWidth) / (h * img.naturalHeight), l: l / W, t: t / H, w, h });
+    } catch { /* a cross-origin picture can't be read: keep it untrimmed */ }
+  }, []);
+  useEffect(() => { setBox(null); if (ref.current?.complete) measure(); }, [src, measure]);
+  return (
+    <span className={`trim ${className} ${box ? "is-trimmed" : ""}`} data-wide={box ? (box.ar > 1.15 ? "" : undefined) : undefined}
+      style={box ? ({ "--ar": box.ar } as React.CSSProperties) : undefined}>
+      <img ref={ref} src={src} alt={alt} loading="lazy" decoding="async" onLoad={measure}
+        style={box ? { width: `${100 / box.w}%`, left: `${(-box.l / box.w) * 100}%`, top: `${(-box.t / box.h) * 100}%` } : undefined} />
+    </span>
   );
 }
 
@@ -33,7 +69,7 @@ export default function DressCode() {
         {dc.showGuide !== false && dc.guideImage && (
           <figure className="dress-figures reveal d1">
             <span className="at-halo" aria-hidden />
-            <img className="df-img" src={dc.guideImage} alt="Attire guide in the wedding colors" loading="lazy" decoding="async" />
+            <TrimImg className="df-img" src={dc.guideImage} alt="Attire guide in the wedding colors" />
             <img className="at-flora at-flora-l" src="/decoration/bottom-left-deco.webp" alt="" aria-hidden />
             <img className="at-flora at-flora-r" src="/decoration/bottom-right.webp" alt="" aria-hidden />
           </figure>
@@ -71,7 +107,6 @@ function AttireTabs({ groups }: { groups: DressGroup[] }) {
     el?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "center" });
   };
   const g = groups[Math.min(active, n - 1)];
-  const wide = /guests\.webp$/.test(g.image ?? "") && !/children/.test(g.image ?? "");
   return (
     <div className="at reveal d1">
       <div ref={tabs} className="at-tabs" role="tablist" aria-label="Attire guide">
@@ -93,9 +128,9 @@ function AttireTabs({ groups }: { groups: DressGroup[] }) {
               if (Math.abs(dx) > 40) go(active + (dx < 0 ? 1 : -1));
             }}
           >
-            <figure className={`at-fig ${wide ? "wide" : ""}`}>
+            <figure className="at-fig">
               <span className="at-halo" aria-hidden />
-              <img className="at-person" src={g.image} alt={`${g.title} attire`} loading="lazy" decoding="async" />
+              <TrimImg className="at-person" src={g.image} alt={`${g.title} attire`} />
               <span className="at-ground" aria-hidden />
               <img className="at-flora at-flora-l" src="/decoration/bottom-left-deco.webp" alt="" aria-hidden />
               <img className="at-flora at-flora-r" src="/decoration/bottom-right.webp" alt="" aria-hidden />

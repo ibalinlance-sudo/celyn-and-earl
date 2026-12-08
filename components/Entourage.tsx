@@ -97,7 +97,7 @@ export default function Entourage() {
   return (
     <section id="entourage" className="sec-dark">
       <div className="ent-hero">
-        <div className="bg-photo kenburns"><Photo name="entourage" alt="" /></div>
+        <div className="bg-photo"><Photo name="entourage" alt="The couple" /></div>
         <div className="shade" />
       </div>
       <div className="section entourage">

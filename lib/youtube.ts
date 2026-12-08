@@ -18,6 +18,10 @@ export function youtubeId(url: string | undefined): string | null {
   return id && ID.test(id) ? id : null;
 }
 
+/** The proposal film: the saved link when it is a YouTube video, otherwise the built-in one (lib/wedding.ts),
+ *  so a non-video link pasted in the dashboard (e.g. a Drive folder) can't hide the section. */
+export const proposalVideoId = (saved: string | undefined, fallback: string) => youtubeId(saved) ?? youtubeId(fallback);
+
 /** Privacy-friendly player URL that starts playing once loaded (it is only loaded after a tap). */
 export const youtubeEmbed = (id: string) =>
   `https://www.youtube-nocookie.com/embed/${id}?autoplay=1&rel=0&modestbranding=1&playsinline=1`;

@@ -4,6 +4,7 @@ import Hero from "@/components/Hero";
 import PersonalLetter from "@/components/PersonalLetter";
 import SaveTheDate from "@/components/SaveTheDate";
 import SaveTheDateVideo from "@/components/SaveTheDateVideo";
+import ProposalVideo from "@/components/ProposalVideo";
 import LoveStory from "@/components/LoveStory";
 import Venues from "@/components/Venues";
 import DressCode from "@/components/DressCode";
@@ -45,7 +46,7 @@ export async function generateMetadata({ searchParams }: { searchParams: Promise
 const BLOCKS: Record<SectionKey, () => React.ReactNode> = {
   letter: () => <PersonalLetter />,
   welcome: () => <Welcome />,
-  proposal: () => <SaveTheDateVideo which="proposal" />,
+  proposal: () => <ProposalVideo />,
   countdown: () => <Countdown />,
   gallery2: () => <Gallery part={2} />,
   notes: () => <SpecialNotes />,

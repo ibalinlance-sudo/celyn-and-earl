@@ -36,7 +36,7 @@
 @media (prefers-reduced-motion: reduce) { .hf { transition: none; opacity: 1; translate: 0 0; } }
 
 /* ─── Love story: chapter photos that switch ─── */
-.story-shot img.story-swap { opacity: 0; transition: opacity 1.2s ease-in-out; }
+.story-shot img.story-swap { opacity: 0; transition: opacity 1.2s ease-in-out, transform 1.8s cubic-bezier(.22, 1, .36, 1) .12s; }
 .story-shot img.story-swap.on { opacity: 1; }
 
 /* ─── Shared section bits ─── */
@@ -330,9 +330,9 @@
 }
 @media (min-width: 760px) { .at-card { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); } }
 @keyframes at-in { from { opacity: 0; translate: 0 14px; } to { opacity: 1; translate: 0 0; } }
-.at-stage { position: relative; width: min(100%, 380px); margin: 0 auto; touch-action: pan-y; }
+.at-stage { position: relative; width: min(100%, 440px); margin: 0 auto; touch-action: pan-y; }
 .at-fig {
-  position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 999px 999px 14px 14px; overflow: hidden;
+  position: relative; margin: 0; aspect-ratio: 4 / 5; border-radius: 999px 999px 14px 14px; overflow: hidden; container-type: size;
   background:
     radial-gradient(70% 55% at 50% 38%, rgba(255, 250, 243, .95), rgba(255, 250, 243, 0) 70%),
     radial-gradient(60% 40% at 15% 90%, rgba(124, 154, 107, .35), transparent 70%),
@@ -341,13 +341,18 @@
   border: 1px solid rgba(194, 145, 77, .55); outline: 1px solid rgba(194, 145, 77, .25); outline-offset: 6px;
   box-shadow: 0 30px 50px -30px rgba(46, 74, 47, .55);
 }
-.at-fig.wide { aspect-ratio: 5 / 5; }
+.at-fig:has(.trim[data-wide]) { aspect-ratio: 1 / 1; border-radius: 50% 50% 14px 14px / 40% 40% 14px 14px; }
 .at-halo { position: absolute; left: 50%; top: 8%; width: 78%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; border: 1px dashed rgba(194, 145, 77, .45); }
-.at-person { position: absolute; left: 50%; bottom: 6%; translate: -50% 0; height: 88%; width: auto; max-width: 92%; object-fit: contain; object-position: bottom; z-index: 1; filter: drop-shadow(0 14px 14px rgba(46, 74, 47, .25)); animation: at-pop .7s var(--ease); }
-.at-fig.wide .at-person { height: auto; width: 94%; bottom: 9%; }
+.at-person { --mw: 96cqw; --mh: 84cqh; bottom: 7%; filter: drop-shadow(0 14px 14px rgba(46, 74, 47, .25)); animation: at-pop .7s var(--ease); }
+/* a guide illustration: until it is measured it is fitted whole (contain); once its empty margins are known,
+   the figures alone are fitted as large as the frame allows (--mw × --mh), standing on the bottom */
+.trim { position: absolute; left: 50%; translate: -50% 0; z-index: 1; width: var(--mw); height: var(--mh); }
+.trim img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: bottom; }
+.trim.is-trimmed { height: auto; width: min(var(--mw), calc(var(--mh) * var(--ar))); aspect-ratio: var(--ar); }
+.trim.is-trimmed img { position: absolute; max-width: none; height: auto; }
 @keyframes at-pop { from { opacity: 0; scale: .94; } to { opacity: 1; scale: 1; } }
 .at-ground { position: absolute; left: 50%; bottom: 4%; width: 70%; height: 7%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(46, 74, 47, .25), transparent); }
-.at-flora { position: absolute; bottom: -4px; z-index: 2; width: 34%; height: auto; pointer-events: none; }
+.at-flora { position: absolute; bottom: -4px; z-index: 2; width: 26%; height: auto; pointer-events: none; }
 .at-flora-l { left: -6px; }
 .at-flora-r { right: -6px; }
 .at-arrow {
@@ -370,8 +375,8 @@
   }
   .at-tabs::-webkit-scrollbar { display: none; }
   .at-tab { flex: none; scroll-snap-align: center; padding: 10px 16px; font-size: .7rem; letter-spacing: .14em; }
-  .at-card { margin: 18px 14px 0; padding: 26px 18px 24px; text-align: center; }
-  .at-stage { width: min(100%, 320px); }
+  .at-card { margin: 18px 10px 0; padding: 16px 12px 24px; text-align: center; }
+  .at-stage { width: 100%; }
   .at-row { padding: 12px 0 0; border-left: 0; border-top: 1px solid rgba(217, 138, 138, .45); margin-top: 14px; }
   .at-swatches { justify-content: center; }
 }
@@ -413,14 +418,22 @@
 @media (min-width: 761px) {
   .story-line::before {
     content: ""; position: absolute; left: 50%; top: -20px; bottom: -20px; width: 1px; translate: -50% 0; z-index: -1;
-    background: linear-gradient(180deg, transparent, rgba(194, 145, 77, .55) 6%, rgba(194, 145, 77, .55) 94%, transparent);
+    background: linear-gradient(180deg, transparent, rgba(194, 145, 77, .3) 6%, rgba(194, 145, 77, .3) 94%, transparent);
+  }
+  /* the gold thread draws itself down the timeline as the guest scrolls (--p is set by LoveStory) */
+  .story-line::after {
+    content: ""; position: absolute; left: 50%; top: -20px; bottom: -20px; width: 2px; translate: -50% 0; z-index: -1;
+    background: linear-gradient(180deg, transparent, var(--gold, #c2914d) 6%, var(--gold, #c2914d) 94%, transparent);
+    transform-origin: top; transform: scaleY(var(--p, 1)); transition: transform .25s linear;
   }
   .story-item { position: relative; }
   .story-item::after {
     content: "♥"; position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: grid; place-items: center;
     width: 30px; height: 30px; border-radius: 50%; background: #fffaf3; border: 1px solid rgba(194, 145, 77, .6);
     color: var(--rose); font-size: .8rem; box-shadow: 0 0 0 5px rgba(247, 232, 219, .9);
+    transition: scale .6s cubic-bezier(.34, 1.56, .64, 1) .35s, opacity .4s ease .35s;
   }
+  .story-line.anim .story-item:not(.seen)::after { scale: .3; opacity: 0; }
 }
 
 
@@ -434,8 +447,8 @@
   font-family: var(--font-body); font-size: .76rem; font-weight: 600; letter-spacing: .32em; color: var(--brown);
 }
 #dress-code .dress-figures {
-  position: relative; width: min(64vw, 270px); max-width: none; margin: 26px auto 0; aspect-ratio: 4 / 5; overflow: hidden;
-  border-radius: 999px 999px 14px 14px; border: 1px solid rgba(194, 145, 77, .55); outline: 1px solid rgba(194, 145, 77, .25); outline-offset: 6px;
+  position: relative; width: min(92vw, 400px); max-width: none; margin: 26px auto 0; aspect-ratio: 1 / 1; overflow: hidden; container-type: size;
+  border-radius: 50% 50% 14px 14px / 34% 34% 14px 14px; border: 1px solid rgba(194, 145, 77, .55); outline: 1px solid rgba(194, 145, 77, .25); outline-offset: 6px;
   background:
     radial-gradient(70% 55% at 50% 38%, rgba(255, 250, 243, .95), rgba(255, 250, 243, 0) 70%),
     radial-gradient(60% 40% at 15% 90%, rgba(124, 154, 107, .35), transparent 70%),
@@ -443,13 +456,14 @@
     linear-gradient(180deg, #f9eadf 0%, #f6d9c4 60%, #efc9b0 100%);
   box-shadow: 0 30px 50px -30px rgba(46, 74, 47, .55);
 }
-#dress-code .dress-figures .df-img { position: absolute; left: 50%; bottom: 5%; translate: -50% 0; width: auto; height: 88%; max-width: 94%; object-fit: contain; z-index: 1; filter: drop-shadow(0 12px 12px rgba(46, 74, 47, .22)); }
+#dress-code .dress-figures .df-img { --mw: 94cqw; --mh: 72cqh; top: 55%; translate: -50% -50%; filter: drop-shadow(0 12px 12px rgba(46, 74, 47, .22)); }
+#dress-code .dress-figures .at-flora { width: 24%; }
 #dress-code .dress-kind { justify-content: center; gap: 12px; margin-top: 44px; font-size: clamp(.95rem, 3.8vw, 1.2rem); letter-spacing: .14em; color: var(--brown); }
 #dress-code .dress-kind::before, #dress-code .dress-kind::after { background: linear-gradient(90deg, transparent, rgba(194, 145, 77, .7)); }
 #dress-code .dress-kind::after { rotate: 180deg; }
 .dk-orn { color: var(--gold); font-size: .9em; letter-spacing: 0; }
 #dress-code .dress-note { max-width: 520px; margin-left: auto; margin-right: auto; padding: 14px 18px; border-top: 1px solid rgba(194, 145, 77, .35); border-bottom: 1px solid rgba(194, 145, 77, .35); font-size: 1rem; line-height: 1.7; }
-@media (min-width: 760px) { #dress-code .dress-figures { width: 280px; } }
+@media (min-width: 760px) { #dress-code .dress-figures { width: 560px; aspect-ratio: 5 / 4; } }
 
 /* Fun facts banner: a prenup photo at the top fading into the page (same treatment as What to Wear) */
 #fun-facts .ff-body { padding-bottom: clamp(200px, 40vw, 380px); }

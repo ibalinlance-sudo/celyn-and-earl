@@ -13,7 +13,7 @@ export const SECTIONS = [
   { key: "venues", label: "Ceremony & Reception", note: "With map QR codes and the day timeline", anchor: "details", menu: "Ceremony & Reception", edit: "venues" },
   { key: "dresscode", label: "Attire Guide", anchor: "dress-code", menu: "Attire Guide", edit: "dress" },
   { key: "notes", label: "Special notes & restrictions", anchor: "special-notes", menu: "Special Notes", edit: "extras" },
-  { key: "playlist", label: "Wedding playlist", note: "Favourite songs (YouTube) — add them in Music", anchor: "playlist", menu: "Playlist", edit: "music" },
+  { key: "playlist", label: "Wedding playlist", note: "Spotify playlist and favourite songs (YouTube) — add them in Music", anchor: "playlist", menu: "Playlist", edit: "music" },
   { key: "gallery2", label: "Prenup gallery (part 2)", anchor: "gallery-2", edit: "photos" },
   { key: "faq", label: "Frequently asked questions", anchor: "faq", menu: "FAQ", edit: "extras" },
   { key: "invitation", label: "“With grateful hearts” invitation", anchor: "invitation", edit: "messages" },

@@ -1,8 +1,8 @@
 "use client";
 // Love story: a timeline of chapters (when · title · text · photo), edited in the dashboard's Love Story tab.
-// Scroll animation: each chapter card swings in from its own side (left, then right…) every time it scrolls
-// into view. Only the card moves; its photo and words stay still inside it.
-import { useEffect, useRef, useState } from "react";
+// Scroll animation: each chapter card drifts in from its own side (left, then right…), its photo develops from
+// the top and its words rise in turn; a gold thread draws itself down the timeline as the guest scrolls.
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { useWedding } from "./WeddingProvider";
 import { photoSide } from "@/lib/wedding";
@@ -37,30 +37,53 @@ export default function LoveStory() {
   const chapters = (loveStory?.chapters ?? []).filter((c) => c.title || c.text || c.image);
   const line = useRef<HTMLOListElement>(null);
 
+  // Cards are hidden (".anim") before the first paint, only when the script runs, so the story shows without it.
+  useLayoutEffect(() => {
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) line.current?.classList.add("anim");
+  }, [chapters.length]);
+
   useEffect(() => {
     const ol = line.current;
-    if (!ol) return;
+    if (!ol || !ol.classList.contains("anim")) return;
     const items = Array.from(ol.querySelectorAll<HTMLElement>(".story-item"));
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      items.forEach((el) => el.classList.add("seen"));
-      return;
-    }
-    // reveal when a card comes on screen; reset once it is fully off screen, so it plays again next time
+    // reveal when a card comes on screen; reset only once it has gone back below the screen, so it plays again
+    // when scrolling down from above, while cards the guest has scrolled past stay put
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
-      if (e.intersectionRatio >= 0.08) e.target.classList.add("seen");
-      else if (!e.isIntersecting) e.target.classList.remove("seen");
-    }), { threshold: [0, 0.08] });
+      if (e.isIntersecting) e.target.classList.add("seen");
+      else if (e.boundingClientRect.top > 0) e.target.classList.remove("seen");
+    }), { rootMargin: "0px 0px -12% 0px" });
+
+    // the gold thread down the middle draws itself as the guest scrolls through the story
+    let raf = 0;
+    const draw = () => {
+      raf = 0;
+      const r = ol.getBoundingClientRect();
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.65 - r.top) / r.height));
+      ol.style.setProperty("--p", p.toFixed(3));
+    };
+    const onScroll = () => { raf ||= requestAnimationFrame(draw); };
 
     // wait until the envelope intro is gone, so no card plays its reveal behind it
-    let mo: MutationObserver | undefined;
-    const start = () => items.forEach((el) => io.observe(el));
+    let mo: MutationObserver | undefined, started = false;
+    const start = () => {
+      if (started) return;
+      started = true;
+      mo?.disconnect();
+      items.forEach((el) => io.observe(el));
+      draw();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onScroll);
+    };
+    // safety net: whatever happens with the intro, the story starts within a few seconds of the page opening
+    const late = setTimeout(start, 6000);
     if (document.body.classList.contains("locked")) {
-      mo = new MutationObserver(() => {
-        if (!document.body.classList.contains("locked")) { mo?.disconnect(); start(); }
-      });
+      mo = new MutationObserver(() => { if (!document.body.classList.contains("locked")) start(); });
       mo.observe(document.body, { attributes: true, attributeFilter: ["class"] });
     } else start();
-    return () => { io.disconnect(); mo?.disconnect(); };
+    return () => {
+      clearTimeout(late); io.disconnect(); mo?.disconnect(); cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll);
+    };
   }, [chapters.length]);
 
   if (!chapters.length) return null;
@@ -79,16 +102,16 @@ export default function LoveStory() {
 
         <ol ref={line} className="story-line">
           {chapters.map((c, i) => (
-            <li key={i} className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""} `}>
+            <li key={i} className={`story-item ${photoSide(c, i) === "right" ? "flip" : ""}`}>
               {c.image && (
                 <figure className="story-photo">
                   <StoryShot srcs={[...new Set([c.image, ...(c.images ?? [])].filter(Boolean))]} alt={c.title} i={i} />
                 </figure>
               )}
               <div className="story-text">
-                {c.when && <p className="story-when">{c.when}</p>}
-                {c.title && <h3 className="story-title">{c.title}</h3>}
-                {c.text && <p className="story-body">{c.text}</p>}
+                {c.when?.trim() && <p className="story-when">{c.when.trim()}</p>}
+                {c.title?.trim() && <h3 className="story-title">{c.title.trim()}</h3>}
+                {c.text?.trim() && <p className="story-body">{c.text.trim()}</p>}
               </div>
             </li>
           ))}

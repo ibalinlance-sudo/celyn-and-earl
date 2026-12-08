@@ -87,11 +87,13 @@ export const defaultWedding = {
     eyebrow: "A little film for you",
     title: "Prenup Teaser",
   },
+  // The proposal is a YouTube Short, shown in its own portrait section. thumbnail "" = the Short's own portrait cover.
   proposal: {
-    url: "",
-    thumbnail: "/images/landscape/couples%20(9).webp",
+    url: "https://youtube.com/shorts/FTtqQgLVI70",
+    thumbnail: "",
     eyebrow: "The moment she said yes",
     title: "The Proposal",
+    note: "One question, a room full of red balloons, and the happiest tears. Press play and relive the moment our forever began.",
   },
 
   // Countdown section
@@ -366,10 +368,12 @@ export const defaultWedding = {
     accounts: [] as { bank: string; accountName: string; accountNumber: string; qr: string }[], // the section hides itself until an account is added
   },
 
-  // Wedding playlist: a few favourite songs (YouTube links). Playing one pauses the background song; pausing or
-  // stopping the playlist lets the background song carry on. The section hides itself until a valid link is added.
+  // Wedding playlist: a Spotify playlist (embedded player) and/or a few favourite songs (YouTube links). Playing
+  // either pauses the background song; pausing or stopping lets it carry on. The section hides itself until a
+  // valid Spotify or YouTube link is added.
   playlist: {
     intro: "A few of the songs that carried us here. Press play — the background music will wait for you.",
+    spotify: "https://open.spotify.com/playlist/3tyFK61arxBE4NHAQdvoJB",
     songs: [] as { title: string; artist: string; url: string }[],
   },
 

@@ -94,19 +94,23 @@ function SpotifyCard({ uri, onPlaying, pauseRef }: { uri: string; onPlaying: (on
       <div className="pl-sp-head">
         <span className="pl-disc" aria-hidden><i /></span>
         <div className="pl-sp-text">
-          <small>{playing ? "Now playing" : "Listen along"}</small>
-          <b>Our playlist on Spotify</b>
+          <small>{playing ? <><span className="pl-eq"><i /><i /><i /></span>Now playing</> : "Listen along"}</small>
+          <b>Our Wedding Playlist</b>
+          <span>The songs that carried us here</span>
         </div>
-        <a className="pl-sp-open" href={spotifyPage(uri)} target="_blank" rel="noopener noreferrer">
-          <svg viewBox="0 0 24 24" aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
-          <span>Open in Spotify</span>
-        </a>
       </div>
       <div className={`pl-sp-embed ${ready || fallback ? "is-ready" : ""}`}>
         {fallback
           ? <iframe src={spotifyEmbed(uri)} title="Our wedding playlist on Spotify" loading="lazy"
               allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
           : <div ref={host} />}
+      </div>
+      <div className="pl-sp-foot">
+        <p>Full songs play when you’re signed in to Spotify — otherwise, short previews.</p>
+        <a className="pl-sp-open" href={spotifyPage(uri)} target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+          Open in Spotify
+        </a>
       </div>
     </div>
   );
