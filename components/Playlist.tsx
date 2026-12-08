@@ -1,16 +1,25 @@
 "use client";
-// Wedding playlist: favourite songs from YouTube. While a track plays, the background song steps aside
-// ("wedding:music-hold"); when the guest pauses or stops, or the list ends, it carries on ("wedding:music-release").
+// Wedding playlist: a Spotify playlist (embedded player) and/or favourite songs from YouTube. While either plays,
+// the background song steps aside ("wedding:music-hold"); when nothing plays any more it carries on
+// ("wedding:music-release"). Starting one player pauses the other.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useWedding } from "./WeddingProvider";
 import { youtubeId, youtubeThumb } from "@/lib/youtube";
+import { spotifyEmbed, spotifyPage, spotifyUri } from "@/lib/spotify";
 
 type YTPlayer = {
   loadVideoById: (id: string) => void; playVideo: () => void; pauseVideo: () => void; stopVideo: () => void;
   getCurrentTime: () => number; getDuration: () => number; destroy: () => void;
 };
 type YTNamespace = { Player: new (el: HTMLElement, opts: Record<string, unknown>) => YTPlayer };
-declare global { interface Window { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void } }
+type SpotifyController = {
+  addListener: (ev: "playback_update", cb: (e: { data: { isPaused: boolean } }) => void) => void;
+  pause: () => void; destroy: () => void;
+};
+type SpotifyApi = { createController: (el: HTMLElement, opts: Record<string, unknown>, cb: (c: SpotifyController) => void) => void };
+declare global {
+  interface Window { YT?: YTNamespace; onYouTubeIframeAPIReady?: () => void; onSpotifyIframeApiReady?: (api: SpotifyApi) => void }
+}
 
 const S = { ENDED: 0, PLAYING: 1, PAUSED: 2 } as const;
 
@@ -27,12 +36,89 @@ function loadApi(): Promise<YTNamespace> {
   return apiPromise;
 }
 
+let spotifyPromise: Promise<SpotifyApi> | null = null;
+function loadSpotify(): Promise<SpotifyApi> {
+  spotifyPromise ??= new Promise((resolve, reject) => {
+    window.onSpotifyIframeApiReady = resolve;
+    const s = document.createElement("script");
+    s.src = "https://open.spotify.com/embed/iframe-api/v1";
+    s.async = true;
+    s.onerror = () => { spotifyPromise = null; reject(new Error("Spotify embed API failed to load")); };
+    document.head.appendChild(s);
+  });
+  return spotifyPromise;
+}
+
+/** The Spotify player card. Reports play/pause through onPlaying; `pauseRef` lets the YouTube list pause it. */
+function SpotifyCard({ uri, onPlaying, pauseRef }: { uri: string; onPlaying: (on: boolean) => void; pauseRef: React.RefObject<(() => void) | null> }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [playing, setPlaying] = useState(false);
+  const [fallback, setFallback] = useState(false);
+  const [ready, setReady] = useState(false);
+  const cb = useRef(onPlaying);
+  cb.current = onPlaying;
+
+  useEffect(() => {
+    let ctrl: SpotifyController | null = null, gone = false, last = true;
+    // the player is created only when the section comes near, so the page doesn't load Spotify up front
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      io.disconnect();
+      const slow = setTimeout(() => !gone && !ctrl && setFallback(true), 8000);
+      loadSpotify().then((api) => {
+        if (gone || !host.current) return;
+        const el = document.createElement("div");
+        host.current.replaceChildren(el);
+        api.createController(el, { uri, width: "100%", height: 352 }, (c) => {
+          clearTimeout(slow);
+          if (gone) { c.destroy(); return; }
+          ctrl = c;
+          setFallback(false);
+          setReady(true);
+          pauseRef.current = () => c.pause();
+          c.addListener("playback_update", ({ data }) => {
+            if (data.isPaused === last) return;
+            last = data.isPaused;
+            setPlaying(!data.isPaused);
+            cb.current(!data.isPaused);
+          });
+        });
+      }).catch(() => { clearTimeout(slow); if (!gone) setFallback(true); });
+    }, { rootMargin: "400px 0px" });
+    if (host.current) io.observe(host.current);
+    return () => { gone = true; io.disconnect(); ctrl?.destroy(); pauseRef.current = null; cb.current(false); };
+  }, [uri, pauseRef]);
+
+  return (
+    <div className={`pl-box pl-sp reveal d1 ${playing ? "is-playing" : ""}`}>
+      <div className="pl-sp-head">
+        <span className="pl-disc" aria-hidden><i /></span>
+        <div className="pl-sp-text">
+          <small>{playing ? "Now playing" : "Listen along"}</small>
+          <b>Our playlist on Spotify</b>
+        </div>
+        <a className="pl-sp-open" href={spotifyPage(uri)} target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24" aria-hidden><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" /></svg>
+          <span>Open in Spotify</span>
+        </a>
+      </div>
+      <div className={`pl-sp-embed ${ready || fallback ? "is-ready" : ""}`}>
+        {fallback
+          ? <iframe src={spotifyEmbed(uri)} title="Our wedding playlist on Spotify" loading="lazy"
+              allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" />
+          : <div ref={host} />}
+      </div>
+    </div>
+  );
+}
+
 const hold = () => window.dispatchEvent(new Event("wedding:music-hold"));
 const release = () => window.dispatchEvent(new Event("wedding:music-release"));
 const fmt = (s: number) => (Number.isFinite(s) && s > 0 ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "0:00");
 
 export default function Playlist() {
   const wedding = useWedding();
+  const spotify = spotifyUri(wedding.playlist?.spotify);
   const songs = (wedding.playlist?.songs ?? []).map((s) => ({ ...s, id: youtubeId(s.url) })).filter((s): s is typeof s & { id: string } => !!s.id);
   const [cur, setCur] = useState<number | null>(null);
   const [state, setState] = useState<"idle" | "loading" | "playing" | "paused">("idle");
@@ -42,19 +128,33 @@ export default function Playlist() {
   const curRef = useRef<number | null>(null);
   const n = songs.length;
 
+  // the background song stays held while any player (Spotify or YouTube) is playing
+  const active = useRef(new Set<string>());
+  const setActive = useCallback((src: "sp" | "yt", on: boolean) => {
+    const a = active.current;
+    if (on === a.has(src)) return;
+    if (on) a.add(src); else a.delete(src);
+    if (a.size) hold(); else release();
+  }, []);
+  const pauseSpotify = useRef<(() => void) | null>(null);
+  const onSpotify = useCallback((on: boolean) => {
+    if (on && player.current && curRef.current !== null) player.current.pauseVideo();
+    setActive("sp", on);
+  }, [setActive]);
+
   const songsRef = useRef(songs);
   songsRef.current = songs;
 
   const onState = useCallback((e: { data: number }) => {
-    if (e.data === S.PLAYING) { hold(); setState("playing"); }
-    else if (e.data === S.PAUSED) { setState("paused"); release(); }
+    if (e.data === S.PLAYING) { pauseSpotify.current?.(); setActive("yt", true); setState("playing"); }
+    else if (e.data === S.PAUSED) { setState("paused"); setActive("yt", false); }
     else if (e.data === S.ENDED) {
       const i = curRef.current ?? 0;
       const list = songsRef.current;
       if (i + 1 < list.length) { curRef.current = i + 1; setCur(i + 1); setState("loading"); player.current?.loadVideoById(list[i + 1].id); }
-      else { setState("idle"); setCur(null); curRef.current = null; release(); }
+      else { setState("idle"); setCur(null); curRef.current = null; setActive("yt", false); }
     }
-  }, []);
+  }, [setActive]);
 
   const play = async (i: number) => {
     if (curRef.current === i && player.current) {
@@ -64,7 +164,8 @@ export default function Playlist() {
     curRef.current = i;
     setCur(i);
     setState("loading");
-    hold(); // step the background song aside right away, not after buffering
+    pauseSpotify.current?.();
+    setActive("yt", true); // step the background song aside right away, not after buffering
     if (player.current) { player.current.loadVideoById(songs[i].id); return; }
     const YT = await loadApi();
     if (!host.current) return;
@@ -74,7 +175,7 @@ export default function Playlist() {
       host: "https://www.youtube-nocookie.com",
       videoId: songs[i].id,
       playerVars: { autoplay: 1, playsinline: 1, rel: 0, modestbranding: 1 },
-      events: { onStateChange: onState, onError: () => { setState("idle"); release(); } },
+      events: { onStateChange: onState, onError: () => { setState("idle"); setActive("yt", false); } },
     });
   };
 
@@ -83,7 +184,7 @@ export default function Playlist() {
     curRef.current = null;
     setCur(null);
     setState("idle");
-    release();
+    setActive("yt", false);
   };
   const step = (d: number) => { if (cur !== null && n > 1) play((cur + d + n) % n); };
 
@@ -95,9 +196,9 @@ export default function Playlist() {
   }, [state]);
 
   // leaving the page section mid-song is fine; unmounting (navigation) gives the background song back
-  useEffect(() => () => { player.current?.destroy(); release(); }, []);
+  useEffect(() => () => { player.current?.destroy(); if (active.current.size) { active.current.clear(); release(); } }, []);
 
-  if (!n) return null;
+  if (!n && !spotify) return null;
   const now = cur !== null ? songs[cur] : null;
   const pct = time.d ? Math.min(100, (time.t / time.d) * 100) : 0;
 
@@ -111,7 +212,9 @@ export default function Playlist() {
           {wedding.playlist?.intro && <p className="pl-intro">{wedding.playlist.intro}</p>}
         </header>
 
-        <div className="pl-box reveal d1">
+        {spotify && <SpotifyCard uri={spotify} onPlaying={onSpotify} pauseRef={pauseSpotify} />}
+
+        {n > 0 && <div className="pl-box reveal d1">
           {/* now playing: the YouTube player (shown while a song is chosen) */}
           <div className={`pl-stage ${now ? "is-on" : ""}`}>
             <div className="pl-video" ref={host} />
@@ -160,7 +263,7 @@ export default function Playlist() {
               );
             })}
           </ol>
-        </div>
+        </div>}
       </div>
     </section>
   );

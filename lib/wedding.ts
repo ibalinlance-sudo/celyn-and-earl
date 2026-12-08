@@ -40,7 +40,7 @@ export const defaultWedding = {
   },
 
   // Background music (loops after the envelope opens)
-  music: "/audio/Ordinary%20(Alex%20Warren)%20Violin%20Cover%20by%20Violin%20Valenti.mp3", // "Ordinary" (violin cover)
+  music: "/audio/Aya%20-%20Earl%20Agustin%20(Official%20Lyric%20Video).mp3", // "Aya" by Earl Agustin
 
   // Ceremony at the basilica, reception at the groom's family home (components/Venues.tsx shows them as two venues).
   ceremony: {

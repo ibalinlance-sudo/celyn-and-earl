@@ -29,16 +29,13 @@ function Pair({ left, right }: { left?: Col; right?: Col }) {
   );
 }
 
-/** Principal Sponsors in two columns, gentlemen (Ninong) left and ladies (Ninang) right. A Ninong followed by a
- *  Ninang in the invite list are a couple and share a row; anyone else sits alone on their own side. */
+/** Principal Sponsors in two columns: gentlemen (Ninong) left, ladies (Ninang) right, each in invite order.
+ *  Row n pairs the n-th Ninong with the n-th Ninang; the longer side simply continues alone. */
 function Sponsors({ title, people }: { title: string; people: { name: string; female: boolean }[] }) {
   if (!people.length) return null;
-  const rows: [string, string][] = [];
-  for (let i = 0; i < people.length; i++) {
-    const p = people[i], next = people[i + 1];
-    if (!p.female && next?.female) { rows.push([p.name, next.name]); i++; }
-    else rows.push(p.female ? ["", p.name] : [p.name, ""]);
-  }
+  const men = people.filter((p) => !p.female).map((p) => p.name);
+  const women = people.filter((p) => p.female).map((p) => p.name);
+  const rows: [string, string][] = Array.from({ length: Math.max(men.length, women.length) }, (_, i) => [men[i] ?? "", women[i] ?? ""]);
   return (
     <div className="ent-row ent-split reveal">
       <h3 className="ent-role">{title}</h3>
