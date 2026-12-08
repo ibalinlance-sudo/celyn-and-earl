@@ -21,6 +21,7 @@ export default function Opening() {
   const [, setPlaying] = useState(false);
   const [guest, setGuest] = useState<string>();
   const audio = useRef<HTMLAudioElement>(null);
+  const heldRef = useRef(false); // the playlist is playing: the song waits
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
@@ -79,6 +80,7 @@ export default function Opening() {
       const a = audio.current;
       if (!a || held) return;
       held = true;
+      heldRef.current = true;
       wasPlaying = !a.paused;
       if (wasPlaying) ramp(a, 0, () => a.pause());
     };
@@ -86,6 +88,7 @@ export default function Opening() {
       const a = audio.current;
       if (!a || !held) return;
       held = false;
+      heldRef.current = false;
       if (!wasPlaying || userPaused.current) return;
       a.volume = 0;
       a.play().then(() => ramp(a, 0.7)).catch(() => { a.volume = 0.7; });
@@ -133,20 +136,46 @@ export default function Opening() {
     later(calm ? 900 : 3800, "open");
   };
 
-  // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked,
-  // the next tap or key press anywhere starts it. It then loops for as long as the page is open.
+  // The envelope tap starts the song (browsers only allow sound after a tap). If that is blocked or fails
+  // (slow network, in-app browsers), or the envelope was skipped (?view / ?upload links), the next tap,
+  // scroll-touch or key press anywhere starts it. It then loops for as long as the page is open.
   const userPaused = useRef(false);
+  const wanted = useRef(false); // the song should be playing (started once, not paused by a video)
   const startMusic = () => {
     const a = audio.current;
     if (!a || userPaused.current) return;
+    wanted.current = true;
     a.volume = 0.7;
     a.play().then(() => setPlaying(true)).catch(() => {
-      const retry = () => { if (!userPaused.current) a.play().then(() => setPlaying(true)).catch(() => {}); };
-      window.addEventListener("pointerdown", retry, { once: true });
-      window.addEventListener("keydown", retry, { once: true });
+      if (a.error || a.networkState === HTMLMediaElement.NETWORK_NO_SOURCE) a.load(); // a failed load: fetch it again
     });
   };
 
+  // fallback: any first interaction starts the song if it isn't playing yet
+  useEffect(() => {
+    const kick = () => {
+      const a = audio.current;
+      if (!a || userPaused.current || heldRef.current || !a.paused) return;
+      if (!wanted.current && document.body.classList.contains("locked")) return; // still on the envelope: its tap starts it
+      startMusic();
+    };
+    const evs = ["pointerdown", "touchend", "keydown"] as const;
+    evs.forEach((e) => window.addEventListener(e, kick, { passive: true }));
+    return () => evs.forEach((e) => window.removeEventListener(e, kick));
+  }, []);
+
+  // phones pause the song when the screen locks or the guest switches apps: carry on when they come back
+  useEffect(() => {
+    const back = () => {
+      const a = audio.current;
+      if (document.visibilityState === "visible" && a?.paused && wanted.current && !userPaused.current && !heldRef.current) {
+        a.play().catch(() => {});
+      }
+    };
+    document.addEventListener("visibilitychange", back);
+    window.addEventListener("pageshow", back);
+    return () => { document.removeEventListener("visibilitychange", back); window.removeEventListener("pageshow", back); };
+  }, []);
 
   return (
     <>

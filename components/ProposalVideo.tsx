@@ -3,6 +3,7 @@
 // The cover is the chosen thumbnail, or the Short's own portrait cover; the YouTube player only loads after a tap.
 import { useState } from "react";
 import { useWedding } from "./WeddingProvider";
+import { useFilmHold } from "./SaveTheDateVideo";
 import { proposalVideoId, youtubeEmbed } from "@/lib/youtube";
 import { defaultWedding } from "@/lib/wedding";
 
@@ -10,18 +11,15 @@ export default function ProposalVideo() {
   const wedding = useWedding();
   const p = wedding.proposal;
   const [playing, setPlaying] = useState(false);
+  const section = useFilmHold(playing, () => setPlaying(false));
   const id = proposalVideoId(p?.url, defaultWedding.proposal.url);
   if (!id) return null;
   const title = p.title || "The Proposal";
 
-  const play = () => {
-    // let the background song step aside while the film plays
-    window.dispatchEvent(new Event("wedding:pause-music"));
-    setPlaying(true);
-  };
+  const play = () => setPlaying(true); // the background song steps aside while the film plays (useFilmHold)
 
   return (
-    <section id="proposal-video" className="section sec-dark pv">
+    <section ref={section} id="proposal-video" className="section sec-dark pv">
       <div className="container pv-wrap">
         <header className="sec-head pv-head reveal">
           <p className="eyebrow">{p.eyebrow || "The moment she said yes"}</p>
