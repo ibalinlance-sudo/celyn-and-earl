@@ -15,6 +15,7 @@ export const IconArrow = (p: P) => (<svg viewBox="0 0 16 16" width="16" height="
 export const IconUp = (p: P) => (<svg viewBox="0 0 16 16" width="16" height="16" {...base} {...p}><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" /></svg>);
 export const IconCalendar = (p: P) => (<svg viewBox="0 0 24 24" width="16" height="16" {...base} {...p}><rect x="3.5" y="5" width="17" height="15" rx="1.5" /><path d="M3.5 10h17M8 3v4M16 3v4" /></svg>);
 export const IconCopy = (p: P) => (<svg viewBox="0 0 24 24" width="16" height="16" {...base} {...p}><rect x="8" y="8" width="12" height="12" rx="1.5" /><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8" /></svg>);
+export const IconQr = (p: P) => (<svg viewBox="0 0 24 24" width="24" height="24" {...base} {...p}><rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1" /><rect x="14" y="3.5" width="6.5" height="6.5" rx="1" /><rect x="3.5" y="14" width="6.5" height="6.5" rx="1" /><path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM14 20.5h1.5M20.5 14v1.5" /></svg>);
 export const IconMusic = (p: P) => (<svg viewBox="0 0 24 24" width="20" height="20" {...base} {...p}><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="2.5" /><path d="M12 3a9 9 0 0 1 9 9" /></svg>);
 export const IconHeart = (p: { className?: string; size?: number }) => (
   <svg viewBox="0 0 24 24" width={p.size ?? 28} height={p.size ?? 28} fill="currentColor" className={p.className}><path d="M12 21s-8-5.2-8-11.2A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8C20 15.8 12 21 12 21z" /></svg>

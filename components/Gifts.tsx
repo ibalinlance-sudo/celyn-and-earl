@@ -1,8 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useWedding } from "./WeddingProvider";
-import Monogram from "./Monogram";
-import { IconCopy, IconCheck } from "./Icons";
+import { IconCopy, IconCheck, IconQr } from "./Icons";
 import { useToast, copyText } from "./useToast";
 
 export default function Gifts() {
@@ -47,14 +46,11 @@ export default function Gifts() {
             return (
               <article key={a.bank + k} className={`gift-card ${k === active ? "is-active" : ""}`} aria-label={`${a.bank} details`}>
                 <span className="gift-frame" aria-hidden />
-                <span className="gift-watermark" aria-hidden><Monogram /></span>
-                <span className="gift-corner gift-corner-tl" aria-hidden><Monogram /></span>
-                <span className="gift-corner gift-corner-br" aria-hidden><Monogram /></span>
                 <p className="gift-bank"><span>{a.bank}</span></p>
 
                 <div className="gift-qr">
                   {a.qr ? <img src={a.qr} alt={`${a.bank} QR code`} loading="lazy" /> : (
-                    <div className="gift-qr-empty"><Monogram /><span>QR code coming soon</span></div>
+                    <div className="gift-qr-empty"><IconQr width={34} height={34} /><span>QR code coming soon</span></div>
                   )}
                 </div>
 

@@ -1670,7 +1670,7 @@ h1, h2, h3, h4, p { margin: 0; }
   content: ""; position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 30deg, transparent 0 20%, rgba(255, 255, 255, .12) 25%, transparent 30% 70%, rgba(255, 255, 255, .08) 75%, transparent 80%);
 }
 .pl-disc i { width: 24px; height: 24px; border-radius: 50%; background: radial-gradient(circle, var(--brown-2) 0 2.5px, #d0a5a1 3px 70%, #c08f8a 71%); }
-.pl-sp.is-playing .pl-disc { animation-play-state: running; }
+.pl-sp[data-playing] .pl-disc { animation-play-state: running; }
 .pl-sp-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; text-align: left; }
 .pl-sp-text small { display: inline-flex; align-items: center; gap: 7px; font-size: .62rem; font-weight: 600; letter-spacing: .26em; text-transform: uppercase; color: #d0a5a1; }
 .pl-sp-text small .pl-eq { height: 10px; }
@@ -1885,22 +1885,16 @@ h1, h2, h3, h4, p { margin: 0; }
 .gift-tabs button:focus-visible { outline: 2px solid var(--olive); outline-offset: 2px; }
 
 .gift-cards { display: grid; justify-content: center; gap: 28px; margin-top: 26px; }
-/* white stationery card: fine inset border and the monogram pressed into the paper */
+/* white stationery card: fine inset border and a soft blush wash behind the bank tab */
 .gift-card {
   position: relative; overflow: hidden; width: min(100%, 340px); margin: 0 auto; padding: 0 28px 30px; text-align: center; border-radius: 12px;
-  background: #fff;
+  background: radial-gradient(120% 46% at 50% 0%, rgba(208, 165, 161, .16), transparent 70%), #fff;
   box-shadow: 0 1px 2px rgba(46, 74, 47, .06), 0 24px 50px -18px rgba(46, 74, 47, .3);
   animation: rise .5s var(--ease);
+  transition: transform .35s var(--ease), box-shadow .35s var(--ease);
 }
 .gift-frame { position: absolute; inset: 9px; border: 1px solid rgba(46, 74, 47, .14); border-radius: 8px; pointer-events: none; }
-.gift-watermark { position: absolute; left: 50%; top: 54%; transform: translate(-50%, -50%) rotate(-8deg); color: rgba(46, 74, 47, .055); pointer-events: none; }
-.gift-watermark .monogram { font-size: 15rem; }
-/* small monograms tucked into two corners, cropped by the card edge */
-.gift-corner { position: absolute; color: rgba(164, 110, 105, .16); pointer-events: none; }
-.gift-corner .monogram { font-size: 5.5rem; }
-.gift-corner-tl { top: -14px; left: -16px; transform: rotate(-14deg); }
-.gift-corner-br { bottom: -16px; right: -14px; transform: rotate(166deg); }
-.gift-card > :not(.gift-frame, .gift-watermark, .gift-corner) { position: relative; z-index: 1; }
+.gift-card > :not(.gift-frame) { position: relative; z-index: 1; }
 
 /* bank name as a eucalyptus tab hanging from the top edge */
 .gift-bank { display: flex; justify-content: center; margin: 0 0 6px; }
@@ -1913,7 +1907,7 @@ h1, h2, h3, h4, p { margin: 0; }
 .gift-qr { position: relative; width: 188px; height: 188px; margin: 22px auto 20px; padding: 10px; background: #fff; border: 1px solid rgba(164, 110, 105, .45); border-radius: 10px; box-shadow: 0 10px 24px -16px rgba(46, 74, 47, .35); }
 .gift-qr img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .gift-qr-empty { width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; border-radius: 4px; border: 1px dashed rgba(164, 110, 105, .6); background: #f8f6ee; }
-.gift-qr-empty .monogram { font-size: 2.6rem; color: rgba(46, 74, 47, .4); }
+.gift-qr-empty svg { color: rgba(46, 74, 47, .45); }
 .gift-qr-empty span { font-family: var(--font-display); font-style: italic; font-size: .85rem; color: var(--olive-dark); }
 
 /* account details: two rows on a soft panel */
@@ -1949,7 +1943,9 @@ h1, h2, h3, h4, p { margin: 0; }
   .gift-n2 { grid-template-columns: repeat(2, 340px); }
   .gift-n3 { grid-template-columns: repeat(3, 320px); }
   .gift-card { animation: none; }
+  .gift-card:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgba(46, 74, 47, .06), 0 32px 60px -20px rgba(46, 74, 47, .36); }
 }
+@media (prefers-reduced-motion: reduce) { .gift-card, .gift-card:hover { transition: none; transform: none; } }
 
 /* ─── Footer ─── */
 .footer { position: relative; color: #e4ded0; text-align: center; background: radial-gradient(90% 60% at 50% 0%, #5b735f 0%, #495d4c 50%, #3b4b3d 100%); }

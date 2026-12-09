@@ -90,7 +90,9 @@ function SpotifyCard({ uri, onPlaying, pauseRef }: { uri: string; onPlaying: (on
   }, [uri, pauseRef]);
 
   return (
-    <div className={`pl-box pl-sp reveal d1 ${playing ? "is-playing" : ""}`}>
+    // keep className fixed: RevealObserver adds `.in` outside React, and a className change would wipe it
+    // (the card would fade back out the moment it starts playing) — so "playing" lives in a data attribute
+    <div className="pl-box pl-sp reveal d1" data-playing={playing || undefined}>
       <div className="pl-sp-head">
         <span className="pl-disc" aria-hidden><i /></span>
         <div className="pl-sp-text">
